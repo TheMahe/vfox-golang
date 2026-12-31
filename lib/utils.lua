@@ -73,6 +73,13 @@ local function fetch(url)
     error(("cannot list the Go releases: %s (after %d attempts)"):format(reason, ATTEMPTS), 0)
 end
 
+--- The text of a table cell. text() of vfox's html module leaves the tags out, and that of mise keeps them.
+--- @param cell table
+--- @return string
+local function cellText(cell)
+    return (cell:text():gsub("<[^>]*>", ""))
+end
+
 function getReleases(mirror)
     local result = {}
     local GOLANG_DOWNLOAD_URL = mirror or GOLANG_URL
@@ -96,13 +103,14 @@ function getReleases(mirror)
     doc:find("div.toggle"):each(function(i, selection)
         local versionStr = selection:attr("id")
         if versionStr and versionStr:match("^go%d") then
-            selection:find("table.downloadtable tbody tr"):each(function(ti, ts)
+            -- The page has no tbody tag. The parser of vfox adds one, and that of mise does not.
+            selection:find("table.downloadtable tr"):each(function(ti, ts)
                 local td = ts:find("td")
-                local filename = td:eq(0):text()
-                local kind = td:eq(1):text()
-                local os = td:eq(2):text()
-                local arch = td:eq(3):text()
-                local checksum = td:eq(5):text()
+                local filename = cellText(td:eq(0))
+                local kind = cellText(td:eq(1))
+                local os = cellText(td:eq(2))
+                local arch = cellText(td:eq(3))
+                local checksum = cellText(td:eq(5))
                 if kind == "Archive" and os == type.osType and arch == type.archType then
                     local release = {
                         version = string.sub(versionStr, 3),

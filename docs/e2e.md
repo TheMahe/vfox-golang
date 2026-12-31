@@ -147,4 +147,6 @@ The default matrix of the container suite runs both versions of vfox on the plat
 | `vfox main`        | the main branch         | the same, on what the next release of vfox will be (container suite only)    |
 | `mirror`           | the first of the above  | step 11                                                                       |
 
-CI runs the container suite on Ubuntu amd64 (`ubuntu-latest`) and arm64 (`ubuntu-24.04-arm`), and the native suite on Windows amd64 (`windows-latest`) and arm64 (`windows-11-arm`). macOS is not covered by CI.
+CI runs the container suite on Ubuntu amd64 (`ubuntu-latest`) and arm64 (`ubuntu-24.04-arm`), and the native suite on Windows amd64 (`windows-latest`) and arm64 (`windows-11-arm`). Neither runs on macOS in CI.
+
+The **mise** workflow runs on Linux, macOS and Windows. It links this checkout into a pinned mise, checks that `1.24.0`, which only the page of go.dev has, is listed, installs it and runs `go version`.

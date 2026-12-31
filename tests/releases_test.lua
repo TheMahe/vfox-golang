@@ -411,4 +411,46 @@ case("Archive rows with a 40-character SHA-1 checksum are keyed as sha1 instead 
     )
 end)
 
+-- The html module of mise differs from that of vfox in two ways: it adds no tbody to a table that has none, and text()
+-- returns what is between the tags of an element with the tags in it.
+local function asMise(node)
+    return {
+        find = function(_, selector)
+            return asMise(node:find(selector:find("tbody", 1, true) and "tbody-is-not-on-the-page" or selector))
+        end,
+        eq = function(_, index)
+            return asMise(node:eq(index))
+        end,
+        each = function(_, run)
+            node:each(function(index, child)
+                run(index, asMise(child))
+            end)
+        end,
+        attr = function(_, name)
+            return node:attr(name)
+        end,
+        text = function()
+            return node:html()
+        end,
+    }
+end
+
+case("The page is read the same with the html module of mise", function()
+    local html = require("html")
+    local parse = html.parse
+    html.parse = function(body)
+        return asMise(parse(body))
+    end
+    local ok, err = pcall(function()
+        setup("linux", "amd64")
+        local listed = plugin:Available({})
+        assert(#listed == 6, "listed " .. #listed .. " releases, not 6")
+        local release = plugin:PreInstall({ version = "1.24.0" })
+        assert(release.url == "https://go.dev/dl/go1.24.0.linux-amd64.tar.gz", release.url)
+        assert(release.sha256 == DIGESTS.linux_amd64, release.sha256)
+    end)
+    html.parse = parse
+    assert(ok, err)
+end)
+
 print(cases .. " cases passed")

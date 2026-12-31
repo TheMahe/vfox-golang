@@ -147,4 +147,6 @@ docker run --rm -v "$PWD:/work" -w /work apache/skywalking-eyes:0.9.0 header che
 | `vfox main` | 主分支 | 同样的步骤，针对 vfox 的下一个版本会是什么样（仅容器套件） |
 | `mirror` | 上面第一个 | 第 11 步 |
 
-CI 在 Ubuntu amd64（`ubuntu-latest`）和 arm64（`ubuntu-24.04-arm`）上运行容器套件，在 Windows amd64（`windows-latest`）和 arm64（`windows-11-arm`）上运行原生套件。macOS 没有被 CI 覆盖。
+CI 在 Ubuntu amd64（`ubuntu-latest`）和 arm64（`ubuntu-24.04-arm`）上运行容器套件，在 Windows amd64（`windows-latest`）和 arm64（`windows-11-arm`）上运行原生套件。这两个套件在 CI 里都不在 macOS 上运行。
+
+**mise** 工作流在 Linux、macOS 和 Windows 上运行。它把这份检出链接到固定版本的 mise，检查能否列出只在 go.dev 页面上才有的 `1.24.0`，然后安装它并运行 `go version`。
